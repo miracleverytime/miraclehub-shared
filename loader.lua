@@ -9,10 +9,10 @@
 --      dan logika spesifik dari repo map yang sesuai.
 --
 -- Inject Universal:
---   loadstring(game:HttpGet("https://raw.githubusercontent.com/YOUR_USER/MiracleHub-Shared/main/loader.lua"))()
+--   loadstring(game:HttpGet("https://raw.githubusercontent.com/miracleverytime/miraclehub-shared/main/loader.lua"))()
 -- ======================================================================
 
-local SHARED_BASE = "https://raw.githubusercontent.com/YOUR_USER/MiracleHub-Shared/main/"
+local SHARED_BASE = "https://raw.githubusercontent.com/miracleverytime/miraclehub-shared/main/"
 local _t = tostring(os.time())  -- cache buster
 
 -- ======================================================================
