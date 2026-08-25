@@ -40,6 +40,9 @@ end
 -- Key   : PlaceId (number) atau GameId (number)
 -- Value : URL raw GitHub repo untuk map tersebut (berisi core.lua, logic.lua, pages.lua)
 local GAME_REGISTRY = {
+    -- Steal An Egg - Anti-cheat aware automation hub with trust system
+    [107778070777162] = "https://raw.githubusercontent.com/miracleverytime/MiracleHub-SteaLEgg/main/",
+    
     -- [Contoh 1: Grow A Garden 2]
     -- [1234567890]      = "https://raw.githubusercontent.com/YOUR_USER/MiracleHub-GAG2/main/",
     -- [126987765280960] = "https://raw.githubusercontent.com/YOUR_USER/MiracleHub-GAG2/main/", -- Fall Harvest
