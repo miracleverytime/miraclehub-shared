@@ -22,6 +22,7 @@ return function(ctx)
     local TweenService       = ctx.TweenService
     local UserInputService   = ctx.UserInputService
     local RunService         = ctx.RunService
+    local GuiService         = game:GetService("GuiService")
 
     -- ====================== NEO PALETTE OVERRIDE ======================
     -- Mutates ctx.Colors in place so core/logic/pages/bootstrap all
@@ -2038,7 +2039,7 @@ return function(ctx)
             if isOpen then
                 dropPanel = Create("Frame", {
                     Parent = ScreenGui,
-                    Size = UDim2.new(0, container.AbsoluteSize.X, 0, math.min(#options * 30, 160)),
+                    Size = UDim2.new(0, container.AbsoluteSize.X, 0, math.min(#options * 28 + 8, 160)),
                     Position = UDim2.new(0, container.AbsolutePosition.X, 0, container.AbsolutePosition.Y + 42),
                     BackgroundColor3 = Colors.BackgroundLighter,
                     BorderSizePixel = 0,
@@ -2122,18 +2123,28 @@ return function(ctx)
             end
         end)
 
-        UserInputService.InputBegan:Connect(function(input)
+        local inputConn
+        inputConn = UserInputService.InputBegan:Connect(function(input)
+            if not container.Parent then
+                if inputConn then inputConn:Disconnect() end
+                return
+            end
             if input.UserInputType == Enum.UserInputType.MouseButton1 and isOpen then
-                local mp = UserInputService:GetMouseLocation()
+                local inset = ScreenGui.IgnoreGuiInset and Vector2.zero or GuiService:GetGuiInset()
+                local mp = UserInputService:GetMouseLocation() - inset
+                local inPanel = false
                 if dropPanel then
                     local ap = dropPanel.AbsolutePosition
                     local as = dropPanel.AbsoluteSize
-                    if not (mp.X >= ap.X and mp.X <= ap.X + as.X and mp.Y >= ap.Y and mp.Y <= ap.Y + as.Y) then
-                        isOpen = false
-                        Tween(arr, {Rotation = 0}, 0.2)
-                        dropPanel:Destroy()
-                        dropPanel = nil
-                    end
+                    inPanel = (mp.X >= ap.X and mp.X <= ap.X + as.X and mp.Y >= ap.Y and mp.Y <= ap.Y + as.Y)
+                end
+                local bp = btn.AbsolutePosition
+                local bs = btn.AbsoluteSize
+                local inBtn = (mp.X >= bp.X and mp.X <= bp.X + bs.X and mp.Y >= bp.Y and mp.Y <= bp.Y + bs.Y)
+                if not inPanel and not inBtn then
+                    isOpen = false
+                    Tween(arr, {Rotation = 0}, 0.2)
+                    if dropPanel then dropPanel:Destroy() dropPanel = nil end
                 end
             end
         end)
@@ -2219,7 +2230,7 @@ return function(ctx)
             end
             dropPanel = Create("Frame", {
                 Parent = ScreenGui,
-                Size = UDim2.new(0, container.AbsoluteSize.X, 0, math.min(#options * 30, 180)),
+                Size = UDim2.new(0, container.AbsoluteSize.X, 0, math.min(#options * 28 + 8, 180)),
                 Position = UDim2.new(0, container.AbsolutePosition.X, 0, container.AbsolutePosition.Y + 42),
                 BackgroundColor3 = Colors.BackgroundLighter,
                 BorderSizePixel = 0,
@@ -2310,18 +2321,28 @@ return function(ctx)
             end
         end)
 
-        UserInputService.InputBegan:Connect(function(input)
+        local inputConn
+        inputConn = UserInputService.InputBegan:Connect(function(input)
+            if not container.Parent then
+                if inputConn then inputConn:Disconnect() end
+                return
+            end
             if input.UserInputType == Enum.UserInputType.MouseButton1 and isOpen then
-                local mp = UserInputService:GetMouseLocation()
+                local inset = ScreenGui.IgnoreGuiInset and Vector2.zero or GuiService:GetGuiInset()
+                local mp = UserInputService:GetMouseLocation() - inset
+                local inPanel = false
                 if dropPanel then
                     local ap = dropPanel.AbsolutePosition
                     local as = dropPanel.AbsoluteSize
-                    if not (mp.X >= ap.X and mp.X <= ap.X + as.X and mp.Y >= ap.Y and mp.Y <= ap.Y + as.Y) then
-                        isOpen = false
-                        Tween(arr, {Rotation = 0}, 0.2)
-                        dropPanel:Destroy()
-                        dropPanel = nil
-                    end
+                    inPanel = (mp.X >= ap.X and mp.X <= ap.X + as.X and mp.Y >= ap.Y and mp.Y <= ap.Y + as.Y)
+                end
+                local bp = btn.AbsolutePosition
+                local bs = btn.AbsoluteSize
+                local inBtn = (mp.X >= bp.X and mp.X <= bp.X + bs.X and mp.Y >= bp.Y and mp.Y <= bp.Y + bs.Y)
+                if not inPanel and not inBtn then
+                    isOpen = false
+                    Tween(arr, {Rotation = 0}, 0.2)
+                    if dropPanel then dropPanel:Destroy() dropPanel = nil end
                 end
             end
         end)

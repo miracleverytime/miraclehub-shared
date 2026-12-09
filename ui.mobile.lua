@@ -1782,10 +1782,12 @@ return function(ctx)
 
         -- Dropdown panel — muncul di atas content (overlay)
         local dropdownOpen = false
-        local overlay = Create("Frame", {
+        local overlay = Create("TextButton", {
             Parent = ScreenGui,
             Size = UDim2.new(1, 0, 1, 0),
             BackgroundTransparency = 1,
+            Text = "",
+            AutoButtonColor = false,
             Visible = false,
             ZIndex = 300,
         })
@@ -1825,12 +1827,13 @@ return function(ctx)
                 PaddingLeft = UDim.new(0, 12),
             })
             item.MouseButton1Click:Connect(function()
-                if onChange then onChange(opt) end
+                currentVal = opt
                 States[stateKey] = opt
                 SaveState(stateKey, opt)
                 lbl.Text = label .. '  <font color="#71717A">\194\183 ' .. tostring(opt) .. '</font>'
                 dropdownOpen = false
                 overlay.Visible = false
+                if onChange then task.defer(onChange, opt) end
             end)
             itemBtns[#itemBtns+1] = item
         end
@@ -1838,13 +1841,14 @@ return function(ctx)
         local function positionPanel()
             local absPos = btn.AbsolutePosition
             local absSize = btn.AbsoluteSize
-            local panH = math.min(#options * 40, 240)
-            panel.Size = UDim2.new(0, 200, 0, panH)
+            local vp = ScreenGui.AbsoluteSize
+            local panW = math.min(math.max(absSize.X, 220), math.max(vp.X - 16, 180))
+            local panH = math.min(#options * 34 + 6, 240)
+            panel.Size = UDim2.new(0, panW, 0, panH)
             local x = absPos.X
             local y = absPos.Y + absSize.Y + 4
-            local vp = ScreenGui.AbsoluteSize
-            if x + 200 > vp.X then x = vp.X - 210 end
-            if y + panH > vp.Y then y = absPos.Y - panH - 4 end
+            if x + panW > vp.X - 8 then x = math.max(8, vp.X - panW - 8) end
+            if y + panH > vp.Y - 8 then y = absPos.Y - panH - 4 end
             if y < 4 then y = 4 end
             panel.Position = UDim2.fromOffset(math.floor(x), math.floor(y))
         end
@@ -1914,10 +1918,12 @@ return function(ctx)
         })
 
         local dropdownOpen = false
-        local overlay = Create("Frame", {
+        local overlay = Create("TextButton", {
             Parent = ScreenGui,
             Size = UDim2.new(1, 0, 1, 0),
             BackgroundTransparency = 1,
+            Text = "",
+            AutoButtonColor = false,
             Visible = false,
             ZIndex = 300,
         })
@@ -1974,13 +1980,13 @@ return function(ctx)
                     PaddingLeft = UDim.new(0, 12),
                 })
                 item.MouseButton1Click:Connect(function()
-                    if onChange then onChange(opt) end
                     currentVal = opt
                     States[stateKey] = opt
                     SaveState(stateKey, opt)
                     lbl.Text = label .. '  <font color="#71717A">\194\183 ' .. tostring(opt) .. '</font>'
                     dropdownOpen = false
                     overlay.Visible = false
+                    if onChange then task.defer(onChange, opt) end
                 end)
             end
         end
@@ -1988,13 +1994,14 @@ return function(ctx)
         local function positionPanel()
             local absPos = btn.AbsolutePosition
             local absSize = btn.AbsoluteSize
-            local panH = math.min(#options * 40, 240)
-            panel.Size = UDim2.new(0, 200, 0, math.max(panH, 40))
+            local vp = ScreenGui.AbsoluteSize
+            local panW = math.min(math.max(absSize.X, 220), math.max(vp.X - 16, 180))
+            local panH = math.min(#options * 34 + 6, 240)
+            panel.Size = UDim2.new(0, panW, 0, math.max(panH, 40))
             local x = absPos.X
             local y = absPos.Y + absSize.Y + 4
-            local vp = ScreenGui.AbsoluteSize
-            if x + 200 > vp.X then x = vp.X - 210 end
-            if y + panH > vp.Y then y = absPos.Y - panH - 4 end
+            if x + panW > vp.X - 8 then x = math.max(8, vp.X - panW - 8) end
+            if y + panH > vp.Y - 8 then y = absPos.Y - panH - 4 end
             if y < 4 then y = 4 end
             panel.Position = UDim2.fromOffset(math.floor(x), math.floor(y))
         end
