@@ -46,6 +46,10 @@ local GAME_REGISTRY = {
     -- Snipe For Animals
     [134649509355224] = "https://raw.githubusercontent.com/miracleverytime/miraclehub-snipe-for-animals/main/",
     [10776692342]     = "https://raw.githubusercontent.com/miracleverytime/miraclehub-snipe-for-animals/main/",
+
+    -- Anime Pixel Legends
+    [127888232241302] = "https://raw.githubusercontent.com/miracleverytime/miraclehub-anime-pixel-legends/main/",
+    [10774764208]     = "https://raw.githubusercontent.com/miracleverytime/miraclehub-anime-pixel-legends/main/",
     
     -- [Contoh 1: Grow A Garden 2]
     -- [1234567890]      = "https://raw.githubusercontent.com/YOUR_USER/MiracleHub-GAG2/main/",
