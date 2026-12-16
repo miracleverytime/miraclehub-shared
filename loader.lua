@@ -50,6 +50,10 @@ local GAME_REGISTRY = {
     -- Anime Pixel Legends
     [127888232241302] = "https://raw.githubusercontent.com/miracleverytime/miraclehub-anime-pixel-legends/main/",
     [10774764208]     = "https://raw.githubusercontent.com/miracleverytime/miraclehub-anime-pixel-legends/main/",
+
+    -- Violence District
+    [93978595733734]  = "https://raw.githubusercontent.com/miracleverytime/miraclehub-violence-district/main/",
+    [6739698191]      = "https://raw.githubusercontent.com/miracleverytime/miraclehub-violence-district/main/",
     
     -- [Contoh 1: Grow A Garden 2]
     -- [1234567890]      = "https://raw.githubusercontent.com/YOUR_USER/MiracleHub-GAG2/main/",
