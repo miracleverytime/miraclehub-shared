@@ -1457,9 +1457,10 @@ return function(ctx)
             Size = UDim2.new(1, 0, 0, 14),  -- dikecilkan dari 16 → 14
             BackgroundTransparency = 1,
         })
-        Create("TextLabel", {
+        local lbl = Create("TextLabel", {
             Parent = h,
-            Size = UDim2.new(0, 140, 1, 0),
+            Size = UDim2.new(0, 0, 1, 0),
+            AutomaticSize = Enum.AutomaticSize.X,
             BackgroundTransparency = 1,
             Text = text,
             TextColor3 = Colors.Accent,  -- changed to teal
@@ -1467,13 +1468,20 @@ return function(ctx)
             Font = FONT_MONO,
             TextXAlignment = Enum.TextXAlignment.Left,
         })
-        Create("Frame", {
+        local divider = Create("Frame", {
             Parent = h,
-            Size = UDim2.new(1, -160, 0, 1),
-            Position = UDim2.new(0, 160, 0.5, 0),
+            Size = UDim2.new(1, 0, 0, 1),
+            Position = UDim2.new(0, 0, 0.5, 0),
             BackgroundColor3 = Colors.Border,
             BorderSizePixel = 0,
         })
+        task.defer(function()
+            if lbl.Parent and divider.Parent then
+                local w = lbl.AbsoluteSize.X + 10
+                divider.Position = UDim2.new(0, w, 0.5, 0)
+                divider.Size = UDim2.new(1, -w, 0, 1)
+            end
+        end)
         return h
     end
 
@@ -1767,7 +1775,7 @@ return function(ctx)
             Position = UDim2.new(0, 12, 0, 0),
             BackgroundTransparency = 1,
             RichText = true,
-            Text = label .. '  <font color="#71717A">\194\183 ' .. tostring(currentVal) .. '</font>',
+            Text = label .. '  <font color="#949BA5">\194\183 ' .. tostring(currentVal) .. '</font>',
             TextColor3 = Colors.TextPrimary,
             TextSize = 12,
             Font = FONT_BODY,
@@ -1823,6 +1831,7 @@ return function(ctx)
                 TextSize = 12,
                 Font = FONT_BODY,
                 TextXAlignment = Enum.TextXAlignment.Left,
+                TextTruncate = Enum.TextTruncate.AtEnd,
                 BorderSizePixel = 0,
                 AutoButtonColor = false,
                 ZIndex = 302,
@@ -1835,7 +1844,7 @@ return function(ctx)
                 currentVal = opt
                 States[stateKey] = opt
                 SaveState(stateKey, opt)
-                lbl.Text = label .. '  <font color="#71717A">\194\183 ' .. tostring(opt) .. '</font>'
+                lbl.Text = label .. '  <font color="#949BA5">\194\183 ' .. tostring(opt) .. '</font>'
                 dropdownOpen = false
                 overlay.Visible = false
                 if onChange then task.defer(onChange, opt) end
@@ -1873,6 +1882,9 @@ return function(ctx)
             dropdownOpen = false
             overlay.Visible = false
         end)
+        container.Destroying:Connect(function()
+            if overlay and overlay.Parent then overlay:Destroy() end
+        end)
 
         -- Block clicks on overlay from reaching panel
         -- Panel absorbs clicks via its own buttons
@@ -1905,7 +1917,7 @@ return function(ctx)
             Position = UDim2.new(0, 12, 0, 0),
             BackgroundTransparency = 1,
             RichText = true,
-            Text = label .. '  <font color="#71717A">\194\183 ' .. tostring(currentVal) .. '</font>',
+            Text = label .. '  <font color="#949BA5">\194\183 ' .. tostring(currentVal) .. '</font>',
             TextColor3 = Colors.TextPrimary,
             TextSize = 12,
             Font = FONT_BODY,
@@ -1988,7 +2000,7 @@ return function(ctx)
                     currentVal = opt
                     States[stateKey] = opt
                     SaveState(stateKey, opt)
-                    lbl.Text = label .. '  <font color="#71717A">\194\183 ' .. tostring(opt) .. '</font>'
+                    lbl.Text = label .. '  <font color="#949BA5">\194\183 ' .. tostring(opt) .. '</font>'
                     dropdownOpen = false
                     overlay.Visible = false
                     if onChange then task.defer(onChange, opt) end
@@ -2026,6 +2038,9 @@ return function(ctx)
             dropdownOpen = false
             overlay.Visible = false
         end)
+        container.Destroying:Connect(function()
+            if overlay and overlay.Parent then overlay:Destroy() end
+        end)
 
         local control = {
             RefreshOptions = function()
@@ -2037,11 +2052,11 @@ return function(ctx)
                 if not found and #options > 0 then
                     currentVal = options[1]
                     States[stateKey] = currentVal
-                    lbl.Text = label .. '  <font color="#71717A">\194\183 ' .. tostring(currentVal) .. '</font>'
+                    lbl.Text = label .. '  <font color="#949BA5">\194\183 ' .. tostring(currentVal) .. '</font>'
                 elseif #options == 0 then
                     currentVal = ""
                     States[stateKey] = ""
-                    lbl.Text = label .. '  <font color="#71717A">\194\183 (none)</font>'
+                    lbl.Text = label .. '  <font color="#949BA5">\194\183 (none)</font>'
                 end
                 if dropdownOpen then
                     rebuildPanel()
@@ -2323,12 +2338,13 @@ return function(ctx)
             Size = UDim2.new(1, 0, 0, 34),  -- dikecilkan dari 40 → 34
             BackgroundColor3 = Colors.BackgroundLighter,
             BorderSizePixel = 0,
+            ClipsDescendants = true,
         })
         CreateCorner(r, 6)  -- dikecilkan dari 8 → 6
         CreateStroke(r, Colors.Border, 1)
         Create("TextLabel", {
             Parent = r,
-            Size = UDim2.new(0.5, -10, 1, 0),
+            Size = UDim2.new(0.46, -10, 1, 0),
             Position = UDim2.new(0, 10, 0, 0),  -- dikecilkan dari 12 → 10
             BackgroundTransparency = 1,
             Text = label,
@@ -2336,17 +2352,19 @@ return function(ctx)
             TextSize = 11,  -- dikecilkan dari 13 → 11
             Font = FONT_BODY,
             TextXAlignment = Enum.TextXAlignment.Left,
+            TextTruncate = Enum.TextTruncate.AtEnd,
         })
         local valLbl = Create("TextLabel", {
             Parent = r,
-            Size = UDim2.new(0.5, -10, 1, 0),  -- dikecilkan dari -12 → -10
-            Position = UDim2.new(0.5, 0, 0, 0),
+            Size = UDim2.new(0.54, -10, 1, 0),  -- dikecilkan dari -12 → -10
+            Position = UDim2.new(0.46, 0, 0, 0),
             BackgroundTransparency = 1,
             Text = tostring(value),
             TextColor3 = valColor or Colors.Accent,
             TextSize = 11,  -- dikecilkan dari 13 → 11
             Font = FONT_MONO,
             TextXAlignment = Enum.TextXAlignment.Right,
+            TextTruncate = Enum.TextTruncate.AtEnd,
         })
         return r, valLbl
     end
@@ -2801,7 +2819,7 @@ return function(ctx)
         })
         CreateListLayout(accountBlock, 4)  -- spacing dikecilkan dari 6 → 4
 
-        local function accountRow(iconId, labelText, valueText)
+        local function accountRow(iconId, labelText, valueText, valueColor)
             local r = Create("Frame", {
                 Parent = accountBlock,
                 Size = UDim2.new(1, 0, 0, 38),  -- dikecilkan dari 44 → 38
@@ -2835,14 +2853,14 @@ return function(ctx)
                 Position = UDim2.new(0.5, 0, 0, 0),
                 BackgroundTransparency = 1,
                 Text = valueText,
-                TextColor3 = Colors.Accent,
+                TextColor3 = valueColor or Colors.Accent,
                 TextSize = 11,  -- dikecilkan dari 13 → 11
                 Font = FONT_MONO,
                 TextXAlignment = Enum.TextXAlignment.Right,
             })
         end
 
-        accountRow(78743611615605,  "Plan",        isFounder and "Founder" or (isPrime and "Prime \194\183 Lifetime" or "Free"))
+        accountRow(78743611615605,  "Plan",        isFounder and "Founder" or (isPrime and "Prime \194\183 Lifetime" or "Free"), isFounder and Colors.Gold or Colors.Accent)
         accountRow(138507780718324, "Game",        ctx.GAME_NAME or "Universal")
         accountRow(79093652727225,  "Hub Version", ctx.HubVersion or "v2.0.1")
         accountRow(96449431961981,  "Platform",    "Mobile")

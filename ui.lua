@@ -1729,9 +1729,10 @@ return function(ctx)
             Size = UDim2.new(1, 0, 0, 20),
             BackgroundTransparency = 1,
         })
-        Create("TextLabel", {
+        local lbl = Create("TextLabel", {
             Parent = h,
-            Size = UDim2.new(0, 180, 1, 0),
+            Size = UDim2.new(0, 0, 1, 0),
+            AutomaticSize = Enum.AutomaticSize.X,
             BackgroundTransparency = 1,
             Text = text,
             TextColor3 = Colors.TextSecondary,
@@ -1739,13 +1740,20 @@ return function(ctx)
             Font = FONT_MONO,
             TextXAlignment = Enum.TextXAlignment.Left,
         })
-        Create("Frame", {
+        local divider = Create("Frame", {
             Parent = h,
-            Size = UDim2.new(1, -190, 0, 1),
-            Position = UDim2.new(0, 190, 0.5, 0),
+            Size = UDim2.new(1, 0, 0, 1),
+            Position = UDim2.new(0, 0, 0.5, 0),
             BackgroundColor3 = Colors.Border,
             BorderSizePixel = 0,
         })
+        task.defer(function()
+            if lbl.Parent and divider.Parent then
+                local w = lbl.AbsoluteSize.X + 10
+                divider.Position = UDim2.new(0, w, 0.5, 0)
+                divider.Size = UDim2.new(1, -w, 0, 1)
+            end
+        end)
         return h
     end
 
@@ -1800,7 +1808,14 @@ return function(ctx)
             Size = UDim2.new(1, 0, 1, 0),
             BackgroundTransparency = 1,
             Text = "",
+            AutoButtonColor = false,
         })
+        toggleBtn.MouseEnter:Connect(function()
+            Tween(container, {BackgroundColor3 = Colors.Surface}, 0.15)
+        end)
+        toggleBtn.MouseLeave:Connect(function()
+            Tween(container, {BackgroundColor3 = Colors.BackgroundLighter}, 0.15)
+        end)
         toggleBtn.MouseButton1Click:Connect(function()
             state = not state
             States[stateKey] = state
@@ -2017,7 +2032,7 @@ return function(ctx)
             Position = UDim2.new(0, 14, 0, 0),
             BackgroundTransparency = 1,
             RichText = true,
-            Text = label .. '  <font color="#71717A">\194\183 ' .. tostring(currentVal) .. '</font>',
+            Text = label .. '  <font color="#949BA5">\194\183 ' .. tostring(currentVal) .. '</font>',
             TextColor3 = Colors.TextPrimary,
             TextSize = 14,
             Font = FONT_BODY,
@@ -2039,205 +2054,29 @@ return function(ctx)
 
         local isOpen = false
         local dropPanel = nil
-        btn.MouseButton1Click:Connect(function()
-            isOpen = not isOpen
-            Tween(arr, {Rotation = isOpen and 180 or 0}, 0.2)
-            if isOpen then
-                dropPanel = Create("Frame", {
-                    Parent = ScreenGui,
-                    Size = UDim2.new(0, container.AbsoluteSize.X, 0, math.min(#options * 28 + 8, 160)),
-                    Position = UDim2.new(0, container.AbsolutePosition.X, 0, container.AbsolutePosition.Y + 42),
-                    BackgroundColor3 = Colors.BackgroundLighter,
-                    BorderSizePixel = 0,
-                    ZIndex = 150,
-                    ClipsDescendants = true,
-                })
-                CreateCorner(dropPanel, 8)
-                CreateStroke(dropPanel, Colors.Border, 1)
-                local scroll = Create("ScrollingFrame", {
-                    Parent = dropPanel,
-                    Size = UDim2.new(1, 0, 1, 0),
-                    BackgroundTransparency = 1,
-                    BorderSizePixel = 0,
-                    ScrollBarThickness = 3,
-                    CanvasSize = UDim2.new(0, 0, 0, 0),
-                    AutomaticCanvasSize = Enum.AutomaticSize.Y,
-                    ZIndex = 151,
-                })
-                CreateListLayout(scroll, 2)
-                CreatePadding(scroll, 4)
-                for _, opt in ipairs(options) do
-                    local isCur = (opt == currentVal)
-                    local item = Create("TextButton", {
-                        Parent = scroll,
-                        Size = UDim2.new(1, 0, 0, 26),
-                        BackgroundTransparency = isCur and 0.88 or 1,
-                        BackgroundColor3 = Colors.Accent,
-                        Text = "",
-                        ZIndex = 152,
-                        AutoButtonColor = false,
-                    })
-                    CreateCorner(item, 6)
-                    Create("TextLabel", {
-                        Parent = item,
-                        Size = UDim2.new(1, -34, 1, 0),
-                        Position = UDim2.new(0, 10, 0, 0),
-                        BackgroundTransparency = 1,
-                        Text = opt,
-                        TextColor3 = isCur and Colors.Accent or Colors.TextSecondary,
-                        TextSize = 13,
-                        Font = isCur and FONT_BOLD or FONT_BODY,
-                        TextXAlignment = Enum.TextXAlignment.Left,
-                        ZIndex = 153,
-                    })
-                    if isCur then
-                        Create("TextLabel", {
-                            Parent = item,
-                            Size = UDim2.new(0, 20, 1, 0),
-                            Position = UDim2.new(1, -26, 0, 0),
-                            BackgroundTransparency = 1,
-                            Text = "\226\156\147",
-                            TextColor3 = Colors.Accent,
-                            TextSize = 13,
-                            Font = FONT_BOLD,
-                            ZIndex = 153,
-                        })
-                    end
-                    item.MouseEnter:Connect(function()
-                        if opt ~= currentVal then
-                            item.BackgroundColor3 = Colors.Surface
-                            item.BackgroundTransparency = 0.5
-                        end
-                    end)
-                    item.MouseLeave:Connect(function()
-                        item.BackgroundColor3 = (opt == currentVal) and Colors.Accent or Colors.Surface
-                        item.BackgroundTransparency = (opt == currentVal) and 0.88 or 1
-                    end)
-                    item.MouseButton1Click:Connect(function()
-                        currentVal = opt
-                        States[stateKey] = opt
-                        SaveState(stateKey, opt)
-                        lbl.Text = label .. '  <font color="#71717A">\194\183 ' .. tostring(opt) .. '</font>'
-                        isOpen = false
-                        Tween(arr, {Rotation = 0}, 0.2)
-                        if dropPanel then dropPanel:Destroy() dropPanel = nil end
-                        if onChange then task.defer(onChange, opt) end
-                    end)
-                end
-            else
-                if dropPanel then dropPanel:Destroy() dropPanel = nil end
-            end
-        end)
-
-        local inputConn
-        inputConn = UserInputService.InputBegan:Connect(function(input)
-            if not container.Parent then
-                if inputConn then inputConn:Disconnect() end
-                return
-            end
-            if input.UserInputType == Enum.UserInputType.MouseButton1 and isOpen then
-                local inset = ScreenGui.IgnoreGuiInset and Vector2.zero or GuiService:GetGuiInset()
-                local mp = UserInputService:GetMouseLocation() - inset
-                local inPanel = false
-                if dropPanel then
-                    local ap = dropPanel.AbsolutePosition
-                    local as = dropPanel.AbsoluteSize
-                    inPanel = (mp.X >= ap.X and mp.X <= ap.X + as.X and mp.Y >= ap.Y and mp.Y <= ap.Y + as.Y)
-                end
-                local bp = btn.AbsolutePosition
-                local bs = btn.AbsoluteSize
-                local inBtn = (mp.X >= bp.X and mp.X <= bp.X + bs.X and mp.Y >= bp.Y and mp.Y <= bp.Y + bs.Y)
-                if not inPanel and not inBtn then
-                    isOpen = false
-                    Tween(arr, {Rotation = 0}, 0.2)
-                    if dropPanel then dropPanel:Destroy() dropPanel = nil end
-                end
-            end
-        end)
-
-        return container
-    end
-
-    -- Dynamic Dropdown - options can be refreshed via RefreshOptions() method
-    -- getOptionsFn: function that returns current options array
-    -- Returns: container, { RefreshOptions = fn }
-    local function CreateDynamicDropdown(parent, label, getOptionsFn, stateKey, onChange)
-        local options = getOptionsFn() or {}
-        local currentVal = States[stateKey] or options[1] or ""
-        local container = Create("Frame", {
-            Parent = parent,
-            Size = UDim2.new(1, 0, 0, 44),
-            BackgroundTransparency = 1,
-        })
-        local btn = Create("TextButton", {
-            Parent = container,
-            Size = UDim2.new(1, 0, 1, 0),
-            BackgroundColor3 = Colors.BackgroundLighter,
-            Text = "",
-            BorderSizePixel = 0,
-            AutoButtonColor = false,
-        })
-        CreateCorner(btn, 10)
-        CreateStroke(btn, Colors.Border, 1)
-        local lbl = Create("TextLabel", {
-            Parent = btn,
-            Size = UDim2.new(1, -56, 1, 0),
-            Position = UDim2.new(0, 14, 0, 0),
-            BackgroundTransparency = 1,
-            RichText = true,
-            Text = label .. '  <font color="#71717A">\194\183 ' .. tostring(currentVal) .. '</font>',
-            TextColor3 = Colors.TextPrimary,
-            TextSize = 14,
-            Font = FONT_BODY,
-            TextXAlignment = Enum.TextXAlignment.Left,
-            TextTruncate = Enum.TextTruncate.AtEnd,
-        })
-        -- Lucide chevron icon
-        local arr = Create("ImageLabel", {
-            Parent = btn,
-            Size = UDim2.new(0, 16, 0, 16),
-            Position = UDim2.new(1, -28, 0.5, -8),
-            BackgroundTransparency = 1,
-            Image = CHEVRON_DOWN_ICON,
-            ImageColor3 = Colors.Accent,
-            ScaleType = Enum.ScaleType.Fit,
-        })
-        btn.MouseEnter:Connect(function() Tween(btn, {BackgroundColor3 = Colors.Surface, BackgroundTransparency = 0}, 0.15) end)
-        btn.MouseLeave:Connect(function() Tween(btn, {BackgroundColor3 = Colors.BackgroundLighter, BackgroundTransparency = 0}, 0.15) end)
-
-        local isOpen = false
-        local dropPanel = nil
-
-        local function buildPanel()
+        local function closePanel()
+            isOpen = false
+            if arr and arr.Parent then Tween(arr, {Rotation = 0}, 0.2) end
             if dropPanel then dropPanel:Destroy() dropPanel = nil end
-            options = getOptionsFn() or {}
-            if #options == 0 then
-                dropPanel = Create("Frame", {
-                    Parent = ScreenGui,
-                    Size = UDim2.new(0, container.AbsoluteSize.X, 0, 40),
-                    Position = UDim2.new(0, container.AbsolutePosition.X, 0, container.AbsolutePosition.Y + 42),
-                    BackgroundColor3 = Colors.BackgroundLighter,
-                    BorderSizePixel = 0,
-                    ZIndex = 150,
-                })
-                CreateCorner(dropPanel, 8)
-                CreateStroke(dropPanel, Colors.Border, 1)
-                Create("TextLabel", {
-                    Parent = dropPanel,
-                    Size = UDim2.new(1, 0, 1, 0),
-                    BackgroundTransparency = 1,
-                    Text = "No items found",
-                    TextColor3 = Colors.TextMuted,
-                    TextSize = 12,
-                    Font = FONT_BODY,
-                    ZIndex = 151,
-                })
+        end
+
+        btn.MouseButton1Click:Connect(function()
+            if isOpen then
+                closePanel()
                 return
+            end
+            isOpen = true
+            Tween(arr, {Rotation = 180}, 0.2)
+            local panelH = math.min(#options * 28 + 8, 160)
+            local vpH = ScreenGui.AbsoluteSize.Y
+            local py = container.AbsolutePosition.Y + 46
+            if vpH > 0 and (py + panelH > vpH - 8) then
+                py = math.max(4, container.AbsolutePosition.Y - panelH - 4)
             end
             dropPanel = Create("Frame", {
                 Parent = ScreenGui,
-                Size = UDim2.new(0, container.AbsoluteSize.X, 0, math.min(#options * 28 + 8, 180)),
-                Position = UDim2.new(0, container.AbsolutePosition.X, 0, container.AbsolutePosition.Y + 42),
+                Size = UDim2.new(0, container.AbsoluteSize.X, 0, panelH),
+                Position = UDim2.new(0, container.AbsolutePosition.X, 0, py),
                 BackgroundColor3 = Colors.BackgroundLighter,
                 BorderSizePixel = 0,
                 ZIndex = 150,
@@ -2279,6 +2118,7 @@ return function(ctx)
                     TextSize = 13,
                     Font = isCur and FONT_BOLD or FONT_BODY,
                     TextXAlignment = Enum.TextXAlignment.Left,
+                    TextTruncate = Enum.TextTruncate.AtEnd,
                     ZIndex = 153,
                 })
                 if isCur then
@@ -2308,29 +2148,19 @@ return function(ctx)
                     currentVal = opt
                     States[stateKey] = opt
                     SaveState(stateKey, opt)
-                    lbl.Text = label .. '  <font color="#71717A">\194\183 ' .. tostring(opt) .. '</font>'
-                    isOpen = false
-                    Tween(arr, {Rotation = 0}, 0.2)
-                    if dropPanel then dropPanel:Destroy() dropPanel = nil end
+                    lbl.Text = label .. '  <font color="#949BA5">\194\183 ' .. tostring(opt) .. '</font>'
+                    closePanel()
                     if onChange then task.defer(onChange, opt) end
                 end)
             end
-        end
-
-        btn.MouseButton1Click:Connect(function()
-            isOpen = not isOpen
-            Tween(arr, {Rotation = isOpen and 180 or 0}, 0.2)
-            if isOpen then
-                buildPanel()
-            else
-                if dropPanel then dropPanel:Destroy() dropPanel = nil end
-            end
         end)
 
-        local inputConn
+        local inputConn, scrollConn
         inputConn = UserInputService.InputBegan:Connect(function(input)
             if not container.Parent then
+                closePanel()
                 if inputConn then inputConn:Disconnect() end
+                if scrollConn then scrollConn:Disconnect() end
                 return
             end
             if input.UserInputType == Enum.UserInputType.MouseButton1 and isOpen then
@@ -2346,11 +2176,237 @@ return function(ctx)
                 local bs = btn.AbsoluteSize
                 local inBtn = (mp.X >= bp.X and mp.X <= bp.X + bs.X and mp.Y >= bp.Y and mp.Y <= bp.Y + bs.Y)
                 if not inPanel and not inBtn then
-                    isOpen = false
-                    Tween(arr, {Rotation = 0}, 0.2)
-                    if dropPanel then dropPanel:Destroy() dropPanel = nil end
+                    closePanel()
                 end
             end
+        end)
+        scrollConn = ContentScroll:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
+            if isOpen then closePanel() end
+        end)
+        container.Destroying:Connect(function()
+            closePanel()
+            if inputConn then inputConn:Disconnect() end
+            if scrollConn then scrollConn:Disconnect() end
+        end)
+
+        return container
+    end
+
+    -- Dynamic Dropdown - options can be refreshed via RefreshOptions() method
+    -- getOptionsFn: function that returns current options array
+    -- Returns: container, { RefreshOptions = fn }
+    local function CreateDynamicDropdown(parent, label, getOptionsFn, stateKey, onChange)
+        local options = getOptionsFn() or {}
+        local currentVal = States[stateKey] or options[1] or ""
+        local container = Create("Frame", {
+            Parent = parent,
+            Size = UDim2.new(1, 0, 0, 44),
+            BackgroundTransparency = 1,
+        })
+        local btn = Create("TextButton", {
+            Parent = container,
+            Size = UDim2.new(1, 0, 1, 0),
+            BackgroundColor3 = Colors.BackgroundLighter,
+            Text = "",
+            BorderSizePixel = 0,
+            AutoButtonColor = false,
+        })
+        CreateCorner(btn, 10)
+        CreateStroke(btn, Colors.Border, 1)
+        local lbl = Create("TextLabel", {
+            Parent = btn,
+            Size = UDim2.new(1, -56, 1, 0),
+            Position = UDim2.new(0, 14, 0, 0),
+            BackgroundTransparency = 1,
+            RichText = true,
+            Text = label .. '  <font color="#949BA5">\194\183 ' .. tostring(currentVal) .. '</font>',
+            TextColor3 = Colors.TextPrimary,
+            TextSize = 14,
+            Font = FONT_BODY,
+            TextXAlignment = Enum.TextXAlignment.Left,
+            TextTruncate = Enum.TextTruncate.AtEnd,
+        })
+        -- Lucide chevron icon
+        local arr = Create("ImageLabel", {
+            Parent = btn,
+            Size = UDim2.new(0, 16, 0, 16),
+            Position = UDim2.new(1, -28, 0.5, -8),
+            BackgroundTransparency = 1,
+            Image = CHEVRON_DOWN_ICON,
+            ImageColor3 = Colors.Accent,
+            ScaleType = Enum.ScaleType.Fit,
+        })
+        btn.MouseEnter:Connect(function() Tween(btn, {BackgroundColor3 = Colors.Surface, BackgroundTransparency = 0}, 0.15) end)
+        btn.MouseLeave:Connect(function() Tween(btn, {BackgroundColor3 = Colors.BackgroundLighter, BackgroundTransparency = 0}, 0.15) end)
+
+        local isOpen = false
+        local dropPanel = nil
+        local function closePanel()
+            isOpen = false
+            if arr and arr.Parent then Tween(arr, {Rotation = 0}, 0.2) end
+            if dropPanel then dropPanel:Destroy() dropPanel = nil end
+        end
+
+        local function calcPanelY(panelH)
+            local vpH = ScreenGui.AbsoluteSize.Y
+            local py = container.AbsolutePosition.Y + 46
+            if vpH > 0 and (py + panelH > vpH - 8) then
+                py = math.max(4, container.AbsolutePosition.Y - panelH - 4)
+            end
+            return py
+        end
+
+        local function buildPanel()
+            if dropPanel then dropPanel:Destroy() dropPanel = nil end
+            options = getOptionsFn() or {}
+            if #options == 0 then
+                dropPanel = Create("Frame", {
+                    Parent = ScreenGui,
+                    Size = UDim2.new(0, container.AbsoluteSize.X, 0, 40),
+                    Position = UDim2.new(0, container.AbsolutePosition.X, 0, calcPanelY(40)),
+                    BackgroundColor3 = Colors.BackgroundLighter,
+                    BorderSizePixel = 0,
+                    ZIndex = 150,
+                })
+                CreateCorner(dropPanel, 8)
+                CreateStroke(dropPanel, Colors.Border, 1)
+                Create("TextLabel", {
+                    Parent = dropPanel,
+                    Size = UDim2.new(1, 0, 1, 0),
+                    BackgroundTransparency = 1,
+                    Text = "No items found",
+                    TextColor3 = Colors.TextMuted,
+                    TextSize = 12,
+                    Font = FONT_BODY,
+                    ZIndex = 151,
+                })
+                return
+            end
+            local panelH = math.min(#options * 28 + 8, 180)
+            dropPanel = Create("Frame", {
+                Parent = ScreenGui,
+                Size = UDim2.new(0, container.AbsoluteSize.X, 0, panelH),
+                Position = UDim2.new(0, container.AbsolutePosition.X, 0, calcPanelY(panelH)),
+                BackgroundColor3 = Colors.BackgroundLighter,
+                BorderSizePixel = 0,
+                ZIndex = 150,
+                ClipsDescendants = true,
+            })
+            CreateCorner(dropPanel, 8)
+            CreateStroke(dropPanel, Colors.Border, 1)
+            local scroll = Create("ScrollingFrame", {
+                Parent = dropPanel,
+                Size = UDim2.new(1, 0, 1, 0),
+                BackgroundTransparency = 1,
+                BorderSizePixel = 0,
+                ScrollBarThickness = 3,
+                CanvasSize = UDim2.new(0, 0, 0, 0),
+                AutomaticCanvasSize = Enum.AutomaticSize.Y,
+                ZIndex = 151,
+            })
+            CreateListLayout(scroll, 2)
+            CreatePadding(scroll, 4)
+            for _, opt in ipairs(options) do
+                local isCur = (opt == currentVal)
+                local item = Create("TextButton", {
+                    Parent = scroll,
+                    Size = UDim2.new(1, 0, 0, 26),
+                    BackgroundTransparency = isCur and 0.88 or 1,
+                    BackgroundColor3 = Colors.Accent,
+                    Text = "",
+                    ZIndex = 152,
+                    AutoButtonColor = false,
+                })
+                CreateCorner(item, 6)
+                Create("TextLabel", {
+                    Parent = item,
+                    Size = UDim2.new(1, -34, 1, 0),
+                    Position = UDim2.new(0, 10, 0, 0),
+                    BackgroundTransparency = 1,
+                    Text = opt,
+                    TextColor3 = isCur and Colors.Accent or Colors.TextSecondary,
+                    TextSize = 13,
+                    Font = isCur and FONT_BOLD or FONT_BODY,
+                    TextXAlignment = Enum.TextXAlignment.Left,
+                    TextTruncate = Enum.TextTruncate.AtEnd,
+                    ZIndex = 153,
+                })
+                if isCur then
+                    Create("TextLabel", {
+                        Parent = item,
+                        Size = UDim2.new(0, 20, 1, 0),
+                        Position = UDim2.new(1, -26, 0, 0),
+                        BackgroundTransparency = 1,
+                        Text = "\226\156\147",
+                        TextColor3 = Colors.Accent,
+                        TextSize = 13,
+                        Font = FONT_BOLD,
+                        ZIndex = 153,
+                    })
+                end
+                item.MouseEnter:Connect(function()
+                    if opt ~= currentVal then
+                        item.BackgroundColor3 = Colors.Surface
+                        item.BackgroundTransparency = 0.5
+                    end
+                end)
+                item.MouseLeave:Connect(function()
+                    item.BackgroundColor3 = (opt == currentVal) and Colors.Accent or Colors.Surface
+                    item.BackgroundTransparency = (opt == currentVal) and 0.88 or 1
+                end)
+                item.MouseButton1Click:Connect(function()
+                    currentVal = opt
+                    States[stateKey] = opt
+                    SaveState(stateKey, opt)
+                    lbl.Text = label .. '  <font color="#949BA5">\194\183 ' .. tostring(opt) .. '</font>'
+                    closePanel()
+                    if onChange then task.defer(onChange, opt) end
+                end)
+            end
+        end
+
+        btn.MouseButton1Click:Connect(function()
+            if isOpen then
+                closePanel()
+            else
+                isOpen = true
+                Tween(arr, {Rotation = 180}, 0.2)
+                buildPanel()
+            end
+        end)
+
+        local inputConn, scrollConn
+        inputConn = UserInputService.InputBegan:Connect(function(input)
+            if not container.Parent then
+                closePanel()
+                if inputConn then inputConn:Disconnect() end
+                if scrollConn then scrollConn:Disconnect() end
+                return
+            end
+            if input.UserInputType == Enum.UserInputType.MouseButton1 and isOpen then
+                local inset = ScreenGui.IgnoreGuiInset and Vector2.zero or GuiService:GetGuiInset()
+                local mp = UserInputService:GetMouseLocation() - inset
+                local inPanel = false
+                if dropPanel then
+                    local ap = dropPanel.AbsolutePosition
+                    local as = dropPanel.AbsoluteSize
+                    inPanel = (mp.X >= ap.X and mp.X <= ap.X + as.X and mp.Y >= ap.Y and mp.Y <= ap.Y + as.Y)
+                end
+                local bp = btn.AbsolutePosition
+                local bs = btn.AbsoluteSize
+                local inBtn = (mp.X >= bp.X and mp.X <= bp.X + bs.X and mp.Y >= bp.Y and mp.Y <= bp.Y + bs.Y)
+                if not inPanel and not inBtn then
+                    closePanel()
+                end
+            end
+        end)
+        scrollConn = ContentScroll:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
+            if isOpen then closePanel() end
+        end)
+        container.Destroying:Connect(function()
+            closePanel()
+            if inputConn then inputConn:Disconnect() end
+            if scrollConn then scrollConn:Disconnect() end
         end)
 
         local control = {
@@ -2363,11 +2419,11 @@ return function(ctx)
                 if not found and #options > 0 then
                     currentVal = options[1]
                     States[stateKey] = currentVal
-                    lbl.Text = label .. '  <font color="#71717A">\194\183 ' .. tostring(currentVal) .. '</font>'
+                    lbl.Text = label .. '  <font color="#949BA5">\194\183 ' .. tostring(currentVal) .. '</font>'
                 elseif #options == 0 then
                     currentVal = ""
                     States[stateKey] = ""
-                    lbl.Text = label .. '  <font color="#71717A">\194\183 (none)</font>'
+                    lbl.Text = label .. '  <font color="#949BA5">\194\183 (none)</font>'
                 end
                 if isOpen then buildPanel() end
             end
@@ -2673,12 +2729,13 @@ return function(ctx)
             Size = UDim2.new(1, 0, 0, 40),
             BackgroundColor3 = Colors.BackgroundLighter,
             BorderSizePixel = 0,
+            ClipsDescendants = true,
         })
         CreateCorner(r, 10)
         CreateStroke(r, Colors.Border, 1)
         Create("TextLabel", {
             Parent = r,
-            Size = UDim2.new(0.5, -14, 1, 0),
+            Size = UDim2.new(0.46, -14, 1, 0),
             Position = UDim2.new(0, 14, 0, 0),
             BackgroundTransparency = 1,
             Text = label,
@@ -2686,17 +2743,19 @@ return function(ctx)
             TextSize = 14,
             Font = FONT_BODY,
             TextXAlignment = Enum.TextXAlignment.Left,
+            TextTruncate = Enum.TextTruncate.AtEnd,
         })
         local valLbl = Create("TextLabel", {
             Parent = r,
-            Size = UDim2.new(0.5, -14, 1, 0),
-            Position = UDim2.new(0.5, 0, 0, 0),
+            Size = UDim2.new(0.54, -14, 1, 0),
+            Position = UDim2.new(0.46, 0, 0, 0),
             BackgroundTransparency = 1,
             Text = tostring(value),
             TextColor3 = valColor or Colors.Accent,
             TextSize = 13,
             Font = FONT_MONO,
             TextXAlignment = Enum.TextXAlignment.Right,
+            TextTruncate = Enum.TextTruncate.AtEnd,
         })
         return r, valLbl
     end
@@ -3150,7 +3209,7 @@ return function(ctx)
         })
         CreateListLayout(accountBlock, 6)
 
-        local function accountRow(iconId, labelText, valueText)
+        local function accountRow(iconId, labelText, valueText, valueColor)
             local r = Create("Frame", {
                 Parent = accountBlock,
                 Size = UDim2.new(1, 0, 0, 48),
@@ -3190,7 +3249,7 @@ return function(ctx)
                 Position = UDim2.new(0.5, 0, 0, 0),
                 BackgroundTransparency = 1,
                 Text = valueText,
-                TextColor3 = Colors.Accent,
+                TextColor3 = valueColor or Colors.Accent,
                 TextSize = 13,
                 Font = FONT_MONO,
                 TextXAlignment = Enum.TextXAlignment.Right,
@@ -3198,7 +3257,7 @@ return function(ctx)
         end
 
         local isFounder = (player.UserId == 9039505358)
-        accountRow(78743611615605,  "Plan",        isFounder and "Founder" or (isPrime and "Prime \194\183 Lifetime" or "Free"))
+        accountRow(78743611615605,  "Plan",        isFounder and "Founder" or (isPrime and "Prime \194\183 Lifetime" or "Free"), isFounder and Colors.Gold or Colors.Accent)
         accountRow(138507780718324, "Game",        ctx.GAME_NAME or "Universal")
         accountRow(79093652727225,  "Hub Version", ctx.HubVersion or "v2.0.1")
         accountRow(96449431961981,  "Platform",    PLATFORM_LABEL)
