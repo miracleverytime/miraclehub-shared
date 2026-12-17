@@ -1351,15 +1351,16 @@ return function(ctx)
         TextXAlignment = Enum.TextXAlignment.Left,
         TextTruncate = Enum.TextTruncate.AtEnd,
     })
+    local isFounder = (player.UserId == 9039505358)
     local isPrime = player:GetAttribute("PrimeEnabled")
-    -- ★ solid star untuk PRIME (U+2605), ☆ outline untuk FREE (U+2606)
+    -- ★ solid star untuk FOUNDER/PRIME (U+2605), ☆ outline untuk FREE (U+2606)
     local PrimeLabel = Create("TextLabel", {
         Parent = ProfileCard,
         Size = UDim2.new(1, -62, 0, 16),
         Position = UDim2.new(0, 58, 0, 31),
         BackgroundTransparency = 1,
-        Text = isPrime and "\226\152\133 PRIME" or "\226\152\134 FREE",
-        TextColor3 = isPrime and Colors.Accent or Colors.TextMuted,
+        Text = isFounder and "\226\152\133 FOUNDER" or (isPrime and "\226\152\133 PRIME" or "\226\152\134 FREE"),
+        TextColor3 = isFounder and Colors.Gold or (isPrime and Colors.Accent or Colors.TextMuted),
         TextSize = 11,
         Font = FONT_MONO,
         TextXAlignment = Enum.TextXAlignment.Left,
