@@ -2029,7 +2029,7 @@ return function(ctx)
             ScaleType = Enum.ScaleType.Fit,
         })
         btn.MouseEnter:Connect(function() Tween(btn, {BackgroundColor3 = Colors.Surface, BackgroundTransparency = 0}, 0.15) end)
-        btn.MouseLeave:Connect(function() Tween(btn, {BackgroundColor3 = Colors.Background, BackgroundTransparency = 0.35}, 0.15) end)
+        btn.MouseLeave:Connect(function() Tween(btn, {BackgroundColor3 = Colors.BackgroundLighter, BackgroundTransparency = 0}, 0.15) end)
 
         local isOpen = false
         local dropPanel = nil
@@ -2197,7 +2197,7 @@ return function(ctx)
             ScaleType = Enum.ScaleType.Fit,
         })
         btn.MouseEnter:Connect(function() Tween(btn, {BackgroundColor3 = Colors.Surface, BackgroundTransparency = 0}, 0.15) end)
-        btn.MouseLeave:Connect(function() Tween(btn, {BackgroundColor3 = Colors.Background, BackgroundTransparency = 0.35}, 0.15) end)
+        btn.MouseLeave:Connect(function() Tween(btn, {BackgroundColor3 = Colors.BackgroundLighter, BackgroundTransparency = 0}, 0.15) end)
 
         local isOpen = false
         local dropPanel = nil
