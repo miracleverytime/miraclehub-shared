@@ -69,7 +69,12 @@ return function(ctx)
     end
 
     local function CreateStroke(parent, color, thickness)
-        return Create("UIStroke", {Color = color or Colors.Border, Thickness = thickness or 1, Parent = parent})
+        return Create("UIStroke", {
+            Color = color or Colors.Border,
+            Thickness = thickness or 1,
+            ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+            Parent = parent,
+        })
     end
 
     local function CreatePadding(parent, padding)

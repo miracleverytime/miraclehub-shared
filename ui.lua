@@ -91,7 +91,12 @@ return function(ctx)
     end
 
     local function CreateStroke(parent, color, thickness)
-        return Create("UIStroke", {Color = color or Colors.Border, Thickness = thickness or 1, Parent = parent})
+        return Create("UIStroke", {
+            Color = color or Colors.Border,
+            Thickness = thickness or 1,
+            ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+            Parent = parent,
+        })
     end
 
     local function CreatePadding(parent, padding)
@@ -2777,7 +2782,7 @@ return function(ctx)
         if isFounder then
             local badge = Create("TextLabel", {
                 Parent = nameRow,
-                Size = UDim2.new(0, 84, 0, 20),
+                Size = UDim2.new(0, 88, 0, 22),
                 BackgroundColor3 = Color3.fromRGB(28, 20, 5),   -- dark gold-tinted bg
                 Text = "\226\152\133 FOUNDER",                   -- ★ filled star
                 TextColor3 = Colors.Gold,
@@ -2786,7 +2791,7 @@ return function(ctx)
                 BorderSizePixel = 0,
                 LayoutOrder = 2,
             })
-            CreateCorner(badge, 5)
+            CreateCorner(badge, 6)
             CreateStroke(badge, Colors.Gold, 1)
         elseif isPrime then
             local badge = Create("TextLabel", {
